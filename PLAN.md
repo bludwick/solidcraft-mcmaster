@@ -1,6 +1,7 @@
 # Plan: McMaster-Carr for SolidCraft
 
-Status: **planning** (2026-12-02). Nothing is built yet.
+Status: **phases 1–2 built** (2026-12-02); phase 3 (release build + first run on the laptop) next.
+What changed from this plan while building is listed at the end ("Built").
 
 Goal: the Fusion 360 "Insert McMaster-Carr Component" experience for SolidCraft. Browse and search
 mcmaster.com in a window next to SolidCraft, click Save on a part's 3D STEP, and the part lands in
@@ -124,3 +125,16 @@ Effort: about 1–2 days for phases 1–3.
 - Insert parts copied into each design (default; `file.insert_step`) or as linked library parts?
   Lucas left this unset; copying is the default.
 - The McMaster download file-name pattern (phase 1 confirms it).
+
+## Built (2026-12-02)
+
+Phases 1 and 2, as planned, with these details settled in code:
+
+- The server is started as `solidcraft-cli mcp --connect 127.0.0.1:<port> --allow-path <library folder> --compact`.
+  `--connect` never falls back to a headless session; `--allow-path` is needed because the library folder is not
+  beside the open design. The port is read from SolidCraft's `control/current.port` (27878 when missing).
+- Inserting is `call_command {id: "file.insert_step", params: {path, name}}`, then
+  `component.metadata.set {component, part_number, description, bom_type: "purchased"}`.
+- Tests use Node's own runner (`node --test`, TypeScript run directly) instead of Vitest: no extra dependency.
+- Not checkable here: McMaster's product pages stay empty in the container's headless browser, so the real
+  download file-name pattern is still open (phase 3, on the laptop).

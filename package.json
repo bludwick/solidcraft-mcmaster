@@ -1,0 +1,64 @@
+{
+  "name": "solidcraft-mcmaster",
+  "productName": "McMaster for SolidCraft",
+  "version": "0.1.0",
+  "description": "Browse mcmaster.com next to SolidCraft and insert saved STEP parts into the open design",
+  "author": {
+    "name": "luwi8011",
+    "email": "luwi8011@users.noreply.github.com"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "check": "tsc -p . --noEmit && tsc -p test --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:solidcraft": "node --test test/solidcraft.integration.ts",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --publish never"
+  },
+  "build": {
+    "appId": "com.wilsonfabrication.solidcraft-mcmaster",
+    "productName": "McMaster for SolidCraft",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "static/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Graphics",
+      "desktopName": "solidcraft-mcmaster.desktop",
+      "syncDesktopName": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "electron@45.6.0": true
+  }
+}

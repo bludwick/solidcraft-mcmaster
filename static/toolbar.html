@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>Toolbar</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f3f4f6; --fg: #1f2937; --muted: #6b7280; --border: #d1d5db; --ok: #15803d; --warn: #b45309; --err: #b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1f2227; --fg: #e5e7eb; --muted: #9ca3af; --border: #3a3f47; --ok: #4ade80; --warn: #fbbf24; --err: #f87171; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { display: flex; align-items: center; gap: 8px; padding: 0 8px; background: var(--bg); color: var(--fg);
+         font: 13px system-ui, "Segoe UI", sans-serif; border-bottom: 1px solid var(--border); user-select: none; }
+  button, select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--border); border-radius: 4px; height: 26px; padding: 0 8px; }
+  button:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  button:disabled { opacity: .4; }
+  select { max-width: 260px; background: var(--bg); }
+  .nav button { width: 28px; padding: 0; }
+  .group { display: flex; align-items: center; gap: 4px; }
+  .sep { width: 1px; height: 22px; background: var(--border); }
+  label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  #status { white-space: nowrap; }
+  #status::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+  #status.on::before { background: var(--ok); }
+  #message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-align: right; }
+  #message.ok { color: var(--ok); } #message.warn { color: var(--warn); } #message.error { color: var(--err); } #message.busy { color: var(--fg); }
+</style>
+</head>
+<body>
+  <div class="group nav">
+    <button id="back" data-action="back" title="Back">&#x2190;</button>
+    <button id="forward" data-action="forward" title="Forward">&#x2192;</button>
+    <button data-action="home" title="McMaster-Carr home">&#x2302;</button>
+    <button data-action="reload" title="Reload">&#x21bb;</button>
+  </div>
+  <div class="sep"></div>
+  <span id="status" class="off">SolidCraft…</span>
+  <button id="locate-cli" data-action="locate-cli" hidden>Locate CLI…</button>
+  <label title="Insert every saved STEP into the design open in SolidCraft"><input type="checkbox" id="auto-insert"> Insert into design</label>
+  <div class="sep"></div>
+  <div class="group">
+    <select id="recent" title="Parts saved to the folder, newest first"><option value="">No parts yet</option></select>
+    <button id="again" disabled>Insert again</button>
+  </div>
+  <div class="group">
+    <button id="open-folder" data-action="open-folder">Open McMaster folder</button>
+    <button data-action="change-folder" title="Choose another parts folder">Change…</button>
+  </div>
+  <span id="message"></span>
+  <script type="module" src="../dist/toolbar/renderer.js"></script>
+</body>
+</html>
