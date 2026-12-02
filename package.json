@@ -10,6 +10,7 @@
   "license": "MIT",
   "type": "module",
   "main": "dist/main.js",
+  "desktopName": "solidcraft-mcmaster.desktop",
   "engines": {
     "node": ">=22.18"
   },
@@ -55,7 +56,6 @@
         "deb"
       ],
       "category": "Graphics",
-      "desktopName": "solidcraft-mcmaster.desktop",
       "syncDesktopName": true
     },
     "appImage": {
