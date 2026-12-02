@@ -1,6 +1,7 @@
 # Builds the Windows (NSIS installer + portable .exe) and Linux (AppImage + .deb) apps. A pushed `v*` tag also
 # publishes them as a GitHub release; a manual run only keeps them as workflow artifacts.
-# Private repo: Windows minutes count double, so nothing runs on ordinary pushes.
+# Nothing runs on ordinary pushes. The release carries fixed asset names (the README's download links depend on
+# them) plus latest.yml, latest-linux.yml and the .blockmap files, which the in-app updater reads.
 name: release
 
 on:
@@ -35,6 +36,8 @@ jobs:
             release/*.exe
             release/*.AppImage
             release/*.deb
+            release/latest*.yml
+            release/*.blockmap
           if-no-files-found: error
 
   publish:

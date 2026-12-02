@@ -1,6 +1,6 @@
 # Plan: McMaster-Carr for SolidCraft
 
-Status: **phases 1–2 built** (2026-12-02); phase 3 (release build + first run on the laptop) next.
+Status: **phases 1–2 built**, v0.1.0 released publicly on GitHub (2026-12-02); first run on the laptop next.
 What changed from this plan while building is listed at the end ("Built").
 
 Goal: the Fusion 360 "Insert McMaster-Carr Component" experience for SolidCraft. Browse and search

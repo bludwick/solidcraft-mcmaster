@@ -24,6 +24,8 @@
   #status.on::before { background: var(--ok); }
   #message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-align: right; }
   #message.ok { color: var(--ok); } #message.warn { color: var(--warn); } #message.error { color: var(--err); } #message.busy { color: var(--fg); }
+  [hidden] { display: none !important; }
+  #update { white-space: nowrap; color: var(--ok); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -46,6 +48,10 @@
     <button id="open-folder" data-action="open-folder">Open McMaster folder</button>
     <button data-action="change-folder" title="Choose another parts folder">Change…</button>
   </div>
+  <span id="update" class="group" hidden>
+    <span id="update-text"></span>
+    <button id="restart" data-action="restart-update">Restart</button>
+  </span>
   <span id="message"></span>
   <script type="module" src="../dist/toolbar/renderer.js"></script>
 </body>

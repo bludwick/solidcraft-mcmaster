@@ -10,6 +10,7 @@ import { chromeUserAgent, componentName, isMcMasterUrl, isStepFile, resolvePartI
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import { ACTIONS, type Action, type MessageKind, type ToolbarState } from './shared.ts';
 import { CliMissing, controlDir, findCli, NotRunning, SolidCraftLink } from './solidcraft.ts';
+import { installUpdate, startUpdates, updateKind } from './update.ts';
 
 const HOME_URL = 'https://www.mcmaster.com/';
 const PARTITION = 'persist:mcmaster';
@@ -201,6 +202,9 @@ async function act(action: Action, arg: unknown): Promise<void> {
       if (record) await insert(record);
       return;
     }
+    case 'restart-update':
+      if (state.update) installUpdate();
+      return;
     case 'locate-cli': {
       const picked = await dialog.showOpenDialog(win, { title: 'Locate solidcraft-cli', properties: ['openFile'] });
       const chosen = picked.filePaths[0];
@@ -230,6 +234,7 @@ async function start(): Promise<void> {
     message: null,
     canGoBack: false,
     canGoForward: false,
+    update: null,
   };
 
   const siteSession = session.fromPartition(PARTITION);
@@ -268,6 +273,16 @@ async function start(): Promise<void> {
   await refreshRecent();
   await refreshStatus();
   setInterval(() => void refreshStatus(), STATUS_EVERY_MS);
+
+  if (updateKind(process.platform, process.env, app.isPackaged)) {
+    startUpdates(
+      (version) => {
+        state.update = version;
+        push();
+      },
+      (message) => console.error(`update check failed: ${message}`),
+    );
+  }
 }
 
 app.on('second-instance', () => {

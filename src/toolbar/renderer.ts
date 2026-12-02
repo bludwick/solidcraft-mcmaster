@@ -17,6 +17,8 @@ const again = $<HTMLButtonElement>('again');
 const locate = $<HTMLButtonElement>('locate-cli');
 const message = $<HTMLSpanElement>('message');
 const folder = $<HTMLButtonElement>('open-folder');
+const update = $<HTMLSpanElement>('update');
+const updateText = $<HTMLSpanElement>('update-text');
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
   button.addEventListener('click', () => window.mcmaster.act(button.dataset.action as Action));
@@ -43,6 +45,9 @@ window.mcmaster.onState((s) => {
   for (const p of s.recent) recent.add(new Option(p.label, p.file));
   recent.value = s.recent.some((p) => p.file === chosen) ? chosen : '';
   again.disabled = recent.value === '';
+
+  update.hidden = s.update === null;
+  updateText.textContent = s.update ? `Update ${s.update} ready, restart to install` : '';
 
   message.textContent = s.message?.text ?? '';
   message.title = s.message?.text ?? '';

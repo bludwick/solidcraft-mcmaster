@@ -4,11 +4,10 @@
   "version": "0.1.0",
   "description": "Browse mcmaster.com next to SolidCraft and insert saved STEP parts into the open design",
   "author": {
-    "name": "luwi8011",
+    "name": "Lucas Wilson",
     "email": "luwi8011@users.noreply.github.com"
   },
-  "license": "UNLICENSED",
-  "private": true,
+  "license": "MIT",
   "type": "module",
   "main": "dist/main.js",
   "engines": {
@@ -33,14 +32,22 @@
       "static/**",
       "package.json"
     ],
+    "publish": {
+      "provider": "github",
+      "owner": "luwi8011",
+      "repo": "solidcraft-mcmaster"
+    },
     "win": {
       "target": [
         "nsis",
         "portable"
       ]
     },
+    "nsis": {
+      "artifactName": "McMaster-for-SolidCraft-Setup.${ext}"
+    },
     "portable": {
-      "artifactName": "${productName}-${version}-portable.${ext}"
+      "artifactName": "McMaster-for-SolidCraft-Portable.${ext}"
     },
     "linux": {
       "target": [
@@ -50,6 +57,12 @@
       "category": "Graphics",
       "desktopName": "solidcraft-mcmaster.desktop",
       "syncDesktopName": true
+    },
+    "appImage": {
+      "artifactName": "McMaster-for-SolidCraft.${ext}"
+    },
+    "deb": {
+      "artifactName": "McMaster-for-SolidCraft.${ext}"
     }
   },
   "devDependencies": {
@@ -60,5 +73,16 @@
   },
   "allowScripts": {
     "electron@45.6.0": true
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luwi8011/solidcraft-mcmaster.git"
+  },
+  "homepage": "https://github.com/luwi8011/solidcraft-mcmaster",
+  "bugs": {
+    "url": "https://github.com/luwi8011/solidcraft-mcmaster/issues"
   }
 }
