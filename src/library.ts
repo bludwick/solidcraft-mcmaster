@@ -3,7 +3,7 @@
 
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { join, posix } from 'node:path';
 
 export interface PartRecord {
   /** File name inside the library folder. */
@@ -31,7 +31,7 @@ const WINDOWS_RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i;
 
 /** A download's name made safe as a file name on Windows and Linux (and for SolidCraft's path checks). */
 export function safeFileName(name: string): string {
-  const base = basename(name.replace(/\\/g, '/'))
+  const base = posix.basename(name.replace(/\\/g, '/'))
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
     .replace(/[. ]+$/, '');
   if (base === '' || base.startsWith('.')) return `_${base}`;
