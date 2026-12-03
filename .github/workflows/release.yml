@@ -1,7 +1,8 @@
-# Builds the Windows (NSIS installer + portable .exe) and Linux (AppImage + .deb) apps. A pushed `v*` tag also
-# publishes them as a GitHub release; a manual run only keeps them as workflow artifacts.
-# Nothing runs on ordinary pushes. The release carries fixed asset names (the README's download links depend on
-# them) plus latest.yml, latest-linux.yml and the .blockmap files, which the in-app updater reads.
+# Builds the Windows (NSIS installer + portable .exe) and Linux (AppImage + .deb) apps, and the SolidCraft plugin
+# (mcmaster.zip, the McMaster-Carr button). A pushed `v*` tag also publishes them as a GitHub release; a manual run
+# only keeps them as workflow artifacts. Nothing runs on ordinary pushes. The release carries fixed asset names (the
+# README's download links depend on them) plus latest.yml, latest-linux.yml and the .blockmap files, which the in-app
+# updater reads. SolidCraft's Install from GitHub takes the release's one .zip, mcmaster.zip.
 name: release
 
 on:
@@ -40,9 +41,33 @@ jobs:
             release/*.blockmap
           if-no-files-found: error
 
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+      - name: Rust for WebAssembly, wasm-tools
+        run: |
+          rustup target add wasm32-unknown-unknown
+          curl -sSfL https://github.com/bytecodealliance/wasm-tools/releases/download/v1.264.0/wasm-tools-1.264.0-x86_64-linux.tar.gz | tar xz
+          echo "$PWD/wasm-tools-1.264.0-x86_64-linux" >> "$GITHUB_PATH"
+      - run: cargo test --quiet
+        working-directory: plugin/mcmaster-src
+      # Builds the component, runs `plugin check` and the plugin's test cases on SolidCraft (uvx solidcraft), zips it.
+      - run: node scripts/build-plugin.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin
+          path: dist-plugin/mcmaster.zip
+          if-no-files-found: error
+
   publish:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: build
+    needs: [build, plugin]
     runs-on: ubuntu-latest
     permissions:
       contents: write

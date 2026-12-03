@@ -1,0 +1,3 @@
+{"entry": "open",
+ "grants": {"folders": [{"name": "mcmaster", "read": true, "write": true, "from": "running"}]},
+ "expect": {"reply": {"result": {"requested": true}}, "files": ["mcmaster/open-request.json"]}}

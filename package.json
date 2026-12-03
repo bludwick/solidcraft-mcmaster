@@ -20,7 +20,8 @@
     "test": "node --test test/*.test.ts",
     "test:solidcraft": "node --test test/solidcraft.integration.ts",
     "start": "npm run build && electron .",
-    "dist": "npm run build && electron-builder --publish never"
+    "dist": "npm run build && electron-builder --publish never",
+    "build:plugin": "node scripts/build-plugin.mjs"
   },
   "build": {
     "appId": "com.wilsonfabrication.solidcraft-mcmaster",

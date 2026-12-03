@@ -1,0 +1,2 @@
+{"entry": "open",
+ "expect": {"error": "unsupported", "message": "isn't running"}}

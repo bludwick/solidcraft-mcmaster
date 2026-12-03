@@ -8,9 +8,11 @@ export interface Settings {
   autoInsert: boolean;
   /** solidcraft-cli (or uvx) to use; null: found on its own. */
   cliPath: string | null;
+  /** Start with the computer, hidden in the tray, so the button inside SolidCraft always finds the app. */
+  startAtLogin: boolean;
 }
 
-const DEFAULTS: Settings = { libraryFolder: null, autoInsert: true, cliPath: null };
+const DEFAULTS: Settings = { libraryFolder: null, autoInsert: true, cliPath: null, startAtLogin: true };
 
 export async function loadSettings(file: string): Promise<Settings> {
   try {

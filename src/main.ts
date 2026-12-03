@@ -1,17 +1,20 @@
 // McMaster for SolidCraft: mcmaster.com in its own window with a thin toolbar. Every STEP saved from the site
-// goes into the library folder and, with the switch on, into the design open in SolidCraft.
+// goes into the library folder and, with the switch on, into the design open in SolidCraft. Closing the window
+// leaves the app in the tray, where the McMaster-Carr button inside SolidCraft finds it (src/signal.ts).
 
-import { app, BaseWindow, clipboard, dialog, ipcMain, Menu, session, shell, WebContentsView, type DownloadItem, type WebContents } from 'electron';
-import { mkdirSync } from 'node:fs';
+import { app, BaseWindow, clipboard, dialog, ipcMain, Menu, nativeImage, session, shell, Tray, WebContentsView, type DownloadItem, type WebContents } from 'electron';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { defaultLibraryFolder, Library, safeFileName, uniquePath, type PartRecord } from './library.ts';
 import { chromeUserAgent, componentName, isMcMasterUrl, isStepFile, resolvePartInfo } from './partinfo.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
+import { APP_FILE, autostartEntry, HEARTBEAT_EVERY_MS, removeHeartbeat, watchRequests, writeHeartbeat } from './signal.ts';
 import { ACTIONS, type Action, type MessageKind, type ToolbarState } from './shared.ts';
 import { CliMissing, controlDir, findCli, NotRunning, SolidCraftLink } from './solidcraft.ts';
 import { installUpdate, startUpdates, updateKind } from './update.ts';
 
+const APP_NAME = 'McMaster for SolidCraft';
 const HOME_URL = 'https://www.mcmaster.com/';
 const PARTITION = 'persist:mcmaster';
 const TOOLBAR_HEIGHT = 40;
@@ -30,6 +33,12 @@ let win: BaseWindow;
 let toolbar: WebContentsView;
 let site: WebContentsView;
 let state: ToolbarState;
+let tray: Tray;
+/** Set once the app is really quitting; until then, closing the window only hides it. */
+let quitting = false;
+/** mcmaster.com loads when the window is first shown, so a start in the tray costs little. */
+let siteLoaded = false;
+let stopWatching = (): void => undefined;
 
 function folder(): string {
   return settings.libraryFolder ?? defaultLibraryFolder(app.getPath('documents'));
@@ -158,6 +167,68 @@ function layout(): void {
   site.setBounds({ x: 0, y: TOOLBAR_HEIGHT, width, height: Math.max(0, height - TOOLBAR_HEIGHT) });
 }
 
+/** Shows the window in front of SolidCraft. */
+function showWindow(): void {
+  if (!siteLoaded) {
+    siteLoaded = true;
+    void site.webContents.loadURL(HOME_URL);
+  }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  // Windows lets a background app take the foreground only now and then; topmost for a moment puts it in front anyway.
+  win.setAlwaysOnTop(true);
+  win.focus();
+  win.setAlwaysOnTop(false);
+}
+
+function beat(): void {
+  writeHeartbeat(folder(), process.pid, app.getVersion()).catch((e: unknown) => say(`Could not write ${APP_FILE}: ${(e as Error).message}`, 'error'));
+}
+
+/** The heartbeat and the watch for the button's requests live in the parts folder, which the plugin is granted. */
+function listen(): void {
+  stopWatching();
+  mkdirSync(folder(), { recursive: true });
+  stopWatching = watchRequests(folder(), showWindow);
+  beat();
+}
+
+function applyStartAtLogin(): void {
+  if (!app.isPackaged) return; // a development run must not register itself
+  if (process.platform === 'linux') {
+    const file = join(app.getPath('appData'), 'autostart', 'solidcraft-mcmaster.desktop');
+    if (!settings.startAtLogin) return rmSync(file, { force: true });
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, autostartEntry(process.env.APPIMAGE ?? process.execPath, APP_NAME));
+  } else {
+    app.setLoginItemSettings({ openAtLogin: settings.startAtLogin, args: ['--hidden'] });
+  }
+}
+
+function makeTray(): void {
+  const icon = nativeImage.createFromPath(join(app.getAppPath(), 'static', 'tray.png'));
+  tray = new Tray(icon);
+  tray.setToolTip(APP_NAME);
+  tray.on('click', showWindow);
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Open McMaster-Carr', click: showWindow },
+      {
+        label: process.platform === 'win32' ? 'Start with Windows' : 'Start at login',
+        type: 'checkbox',
+        checked: settings.startAtLogin,
+        click: (item) => {
+          settings.startAtLogin = item.checked;
+          applyStartAtLogin();
+          saveSettings(settingsFile, settings).catch((e: unknown) => say((e as Error).message, 'error'));
+        },
+      },
+      { type: 'separator' },
+      { label: 'Quit', click: () => app.quit() },
+    ]),
+  );
+}
+
 async function act(action: Action, arg: unknown): Promise<void> {
   const nav = site.webContents.navigationHistory;
   switch (action) {
@@ -189,12 +260,15 @@ async function act(action: Action, arg: unknown): Promise<void> {
       const picked = await dialog.showOpenDialog(win, { title: 'McMaster parts folder', defaultPath: folder(), properties: ['openDirectory', 'createDirectory'] });
       const chosen = picked.filePaths[0];
       if (picked.canceled || !chosen) return;
+      const old = folder();
       settings.libraryFolder = chosen;
       await saveSettings(settingsFile, settings);
       library = new Library(chosen);
       state.folder = chosen;
+      removeHeartbeat(old, process.pid);
+      listen();
       await refreshRecent();
-      say(`Parts folder: ${chosen}`, 'info');
+      say(`Parts folder: ${chosen}. Give the McMaster-Carr plugin this folder too (SolidCraft: Preferences › Plugins).`, 'info');
       return;
     }
     case 'insert-again': {
@@ -243,7 +317,7 @@ async function start(): Promise<void> {
     if (contents.session === siteSession) guard(contents);
   });
 
-  win = new BaseWindow({ width: 1400, height: 900, title: 'McMaster for SolidCraft', autoHideMenuBar: true });
+  win = new BaseWindow({ width: 1400, height: 900, title: APP_NAME, autoHideMenuBar: true, show: false });
   toolbar = new WebContentsView({
     webPreferences: { preload: join(app.getAppPath(), 'dist', 'toolbar', 'preload.cjs'), contextIsolation: true, sandbox: true },
   });
@@ -252,12 +326,13 @@ async function start(): Promise<void> {
   win.contentView.addChildView(site);
   layout();
   win.on('resize', layout);
-  win.on('closed', () => {
-    link.close();
-    app.quit();
+  win.on('close', (e) => {
+    if (quitting) return;
+    e.preventDefault();
+    win.hide();
   });
 
-  site.webContents.on('page-title-updated', (_e, title) => win.setTitle(`${title} — McMaster for SolidCraft`));
+  site.webContents.on('page-title-updated', (_e, title) => win.setTitle(`${title} — ${APP_NAME}`));
   site.webContents.on('did-navigate', push);
   site.webContents.on('did-navigate-in-page', push);
   toolbar.webContents.on('did-finish-load', push);
@@ -268,7 +343,13 @@ async function start(): Promise<void> {
   });
 
   void toolbar.webContents.loadFile(join(app.getAppPath(), 'static', 'toolbar.html'));
-  void site.webContents.loadURL(HOME_URL);
+  listen();
+  setInterval(beat, HEARTBEAT_EVERY_MS);
+  // Ozone's headless backend (smoke runs with no display) has no tray, and GTK aborts when asked for one.
+  if (app.commandLine.getSwitchValue('ozone-platform') !== 'headless') makeTray();
+  applyStartAtLogin();
+  // Started with the computer: wait in the tray until the button in SolidCraft (or the tray) asks.
+  if (!process.argv.includes('--hidden')) showWindow();
 
   await refreshRecent();
   await refreshStatus();
@@ -286,11 +367,17 @@ async function start(): Promise<void> {
 }
 
 app.on('second-instance', () => {
-  if (win?.isMinimized()) win.restore();
-  win?.focus();
+  if (win) showWindow();
 });
-app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => {
+  quitting = true;
+});
+app.on('will-quit', () => {
+  stopWatching();
+  if (settings) removeHeartbeat(folder(), process.pid);
+  link?.close();
+});
 app.whenReady().then(start, (e: unknown) => {
-  dialog.showErrorBox('McMaster for SolidCraft', (e as Error).message);
+  dialog.showErrorBox(APP_NAME, (e as Error).message);
   app.quit();
 });

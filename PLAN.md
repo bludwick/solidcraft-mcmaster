@@ -1,6 +1,6 @@
 # Plan: McMaster-Carr for SolidCraft
 
-Status: **phases 1–2 built**, v0.1.0 released publicly on GitHub (2026-12-02); first run on the laptop next.
+Status: **phases 1–3 built** (2026-12-03): app, releases, and the McMaster-Carr button inside SolidCraft (a plugin); not yet tried on the laptop.
 What changed from this plan while building is listed at the end ("Built").
 
 Goal: the Fusion 360 "Insert McMaster-Carr Component" experience for SolidCraft. Browse and search
@@ -138,3 +138,20 @@ Phases 1 and 2, as planned, with these details settled in code:
 - Tests use Node's own runner (`node --test`, TypeScript run directly) instead of Vitest: no extra dependency.
 - Not checkable here: McMaster's product pages stay empty in the container's headless browser, so the real
   download file-name pattern is still open (phase 3, on the laptop).
+
+## The button inside SolidCraft (2026-12-03)
+
+Lucas wants to click a button in SolidCraft, pick a part, and have it inserted. SolidCraft 0.53 plugins can't start
+programs or open links (RFC 0018 "Send to App" would allow it; its plugin `launch` permission is held for security
+review), and a ribbon button can only run plugin code. So:
+
+- A command plugin (`plugin/`, Rust → WebAssembly) puts **McMaster-Carr** on the Insert tab. Its entry reads
+  `app.json` in the granted parts folder and writes `open-request.json` there.
+- The app runs in the tray (starts with the computer, `--hidden`; closing the window hides it), keeps the heartbeat in
+  `app.json`, and shows its window when `open-request.json` changes. mcmaster.com loads on first show.
+- A ribbon click opens SolidCraft's entry dialog ("no inputs") first, so it is button + **Run**: SolidCraft always
+  shows that dialog for plugin entries.
+- Checked here: plugin `check` + test cases, the entry run on a real headless SolidCraft (writes the file; no undo step,
+  design not marked unsaved), and that request raising the hidden app headless. Not checked: the window coming to the
+  front over SolidCraft on Windows (the always-on-top trick in `showWindow`), and the tray on a real desktop.
+- Replace with the host's Send to App `launch` once SolidCraft ships it: then the app needn't wait in the tray.
