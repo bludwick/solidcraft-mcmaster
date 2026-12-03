@@ -44,6 +44,8 @@ It has two pieces: an app (a browser window for mcmaster.com that waits in the t
 
 All versions are on the [releases page](https://github.com/luwi8011/solidcraft-mcmaster/releases).
 
+The plugin (the button) is also on the [SolidCraft Workshop](https://workshop.solidcraft.io/plugin/luwi8011/mcmaster); the app is not, so download it above.
+
 ### Install
 
 - **Windows:** run `McMaster-for-SolidCraft-Setup.exe` (or just double-click the portable .exe). The app is **not code
