@@ -70,8 +70,8 @@ Cost of Electron: an installer around 100 MB.
 3. **Part metadata.** The part number comes from the file name, else from the page URL
    (`mcmaster.com/<part number>/`). The description comes from the file name, else from the page
    title. A `parts.json` index in the folder keeps the part number, description, source URL and date.
-   - [INFERENCE] McMaster names downloads `<part number>_<description>.STEP`; confirm on the first
-     real download.
+   - McMaster names downloads `<part number>_<description>.STEP` (confirmed 2026-12-03:
+     `91251A542_Black-Oxide Alloy Steel Socket Head Screw.STEP`, no login needed).
 4. **Insert into SolidCraft.** The app keeps one `solidcraft-cli mcp --compact` child process and
    speaks MCP (JSON-RPC over stdio):
    - `call_command file.insert_step {path}`
@@ -124,7 +124,6 @@ Effort: about 1–2 days for phases 1–3.
 
 - Insert parts copied into each design (default; `file.insert_step`) or as linked library parts?
   Lucas left this unset; copying is the default.
-- The McMaster download file-name pattern (phase 1 confirms it).
 
 ## Built (2026-12-02)
 
@@ -136,8 +135,7 @@ Phases 1 and 2, as planned, with these details settled in code:
 - Inserting is `call_command {id: "file.insert_step", params: {path, name}}`, then
   `component.metadata.set {component, part_number, description, bom_type: "purchased"}`.
 - Tests use Node's own runner (`node --test`, TypeScript run directly) instead of Vitest: no extra dependency.
-- Not checkable here: McMaster's product pages stay empty in the container's headless browser, so the real
-  download file-name pattern is still open (phase 3, on the laptop).
+- McMaster's product pages stay empty in the container's headless browser; they work in the app on Windows.
 
 ## The button inside SolidCraft (2026-12-03)
 
@@ -152,6 +150,13 @@ review), and a ribbon button can only run plugin code. So:
 - A ribbon click opens SolidCraft's entry dialog ("no inputs") first, so it is button + **Run**: SolidCraft always
   shows that dialog for plugin entries.
 - Checked here: plugin `check` + test cases, the entry run on a real headless SolidCraft (writes the file; no undo step,
-  design not marked unsaved), and that request raising the hidden app headless. Not checked: the window coming to the
-  front over SolidCraft on Windows (the always-on-top trick in `showWindow`), and the tray on a real desktop.
+  design not marked unsaved), and that request raising the hidden app headless.
+- Checked on Windows (win11-kinect, 2026-12-03, SolidCraft 0.53.0 GUI in Lucas's session, own data folder and port):
+  the button on the Insert tab, its dialog (the preview does nothing: the entry asks `plugin.preview` and returns),
+  Run brings the hidden window up in front of SolidCraft (keyboard focus stays with SolidCraft and the taskbar button
+  flashes; one click into the window takes it), a real 3-D STEP download from mcmaster.com inserted as
+  `91251A542 Black-Oxide Alloy Steel Socket Head Screw` with part number, description and BOM type purchased.
+- Installed on the laptop 2026-12-03 (app 0.2.0 from a workflow_dispatch build, plugin 0.1.0, grant
+  `OneDrive\Documents\SolidCraft\McMaster`). A scheduled task couldn't start the app in Lucas's session there (tasks
+  don't run while his session is locked or the display is off), so he starts it once from the Start menu.
 - Replace with the host's Send to App `launch` once SolidCraft ships it: then the app needn't wait in the tray.

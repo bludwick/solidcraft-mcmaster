@@ -1,2 +1,2 @@
 {"entry": "open",
- "expect": {"error": "unsupported", "message": "isn't running"}}
+ "expect": {"error": "invalid_input", "message": "isn't running"}}

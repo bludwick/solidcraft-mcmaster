@@ -1,3 +1,3 @@
 {"entry": "open",
  "grants": {"folders": [{"name": "mcmaster", "read": true, "write": true, "from": "stale"}]},
- "expect": {"error": "unsupported", "message": "isn't running"}}
+ "expect": {"error": "invalid_input", "message": "isn't running"}}

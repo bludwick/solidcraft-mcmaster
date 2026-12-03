@@ -55,7 +55,8 @@ mod plugin {
                 Err(PluginError::InvalidInput(_)) => None,
                 Err(e) => return Err(e),
             };
-            crate::app_running(app.as_deref(), now).map_err(PluginError::Unsupported)?;
+            // Invalid input reads "McMaster-Carr: <reason>"; Unsupported would add "does not support this".
+            crate::app_running(app.as_deref(), now).map_err(|reason| PluginError::InvalidInput(FieldFailure { field: "app".into(), reason }))?;
             files::write_file(crate::GRANT, crate::REQUEST_FILE, crate::request(now).as_bytes())?;
             Ok(serde_json::json!({ "requested": true }).to_string())
         }
