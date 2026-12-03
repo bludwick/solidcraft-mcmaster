@@ -33,7 +33,7 @@ mod plugin {
     wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
 
     use craft::plugin::types::{FieldFailure, PluginError};
-    use craft::plugin::{clock, files};
+    use craft::plugin::{clock, commands, files};
 
     struct Plugin;
 
@@ -41,6 +41,12 @@ mod plugin {
         fn execute(entry: String, _params: String) -> Result<String, PluginError> {
             if entry != "open" {
                 return Err(PluginError::InvalidInput(FieldFailure { field: "entry".into(), reason: format!("no entry `{entry}`") }));
+            }
+            // The dialog previews the entry on a scratch design without the folder grant: nothing to show, so
+            // nothing to do until Run.
+            let preview = commands::run("plugin.preview", "{}")?;
+            if serde_json::from_str::<serde_json::Value>(&preview).is_ok_and(|v| v["preview"] == true) {
+                return Ok(serde_json::json!({ "preview": true }).to_string());
             }
             let now = clock::now();
             // A file that isn't there is `invalid-input` for its path: the app has never run with this folder.

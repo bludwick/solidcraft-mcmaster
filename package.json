@@ -1,7 +1,7 @@
 {
   "name": "solidcraft-mcmaster",
   "productName": "McMaster for SolidCraft",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Browse mcmaster.com next to SolidCraft and insert saved STEP parts into the open design",
   "author": {
     "name": "Lucas Wilson",

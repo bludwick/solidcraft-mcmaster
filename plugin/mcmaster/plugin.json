@@ -3,20 +3,41 @@
   "name": "McMaster-Carr",
   "version": "0.1.0",
   "description": "Opens the McMaster for SolidCraft window: pick a part on mcmaster.com, save its 3-D STEP, and it is inserted into this design.",
-  "capabilities": ["commands@0.2"],
+  "capabilities": [
+    "commands@0.2"
+  ],
   "runtime": {
     "module": "mcmaster.wasm",
-    "commands": [],
+    "commands": [
+      "plugin.preview"
+    ],
     "permissions": {
-      "files": [{ "name": "mcmaster", "read": true, "write": true }],
+      "files": [
+        {
+          "name": "mcmaster",
+          "read": true,
+          "write": true
+        }
+      ],
       "clock": true
     },
     "entries": [
       {
         "name": "open",
         "effect": "edit",
-        "input_schema": { "type": "object", "title": "McMaster-Carr", "x-solidcraft-icon": "icons/mcmaster.svg", "properties": {} },
-        "slots": [{ "kind": "ribbon", "name": "Insert" }]
+        "input_schema": {
+          "type": "object",
+          "title": "McMaster-Carr",
+          "x-solidcraft-icon": "icons/mcmaster.svg",
+          "properties": {}
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Insert",
+            "label": "McMaster-Carr"
+          }
+        ]
       }
     ]
   }

@@ -201,7 +201,8 @@ function applyStartAtLogin(): void {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, autostartEntry(process.env.APPIMAGE ?? process.execPath, APP_NAME));
   } else {
-    app.setLoginItemSettings({ openAtLogin: settings.startAtLogin, args: ['--hidden'] });
+    // Named, or the Run entry is "electron.app.Electron" (Electron's default app id).
+    app.setLoginItemSettings({ openAtLogin: settings.startAtLogin, args: ['--hidden'], name: APP_NAME });
   }
 }
 
