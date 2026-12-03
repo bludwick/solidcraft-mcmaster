@@ -7,7 +7,19 @@ in. Every saved part is also kept in a folder, so you can insert it again later.
 It has two pieces: an app (a browser window for mcmaster.com that waits in the tray) and a small SolidCraft plugin
 (the button). SolidCraft plugins can't start programs, so the button asks the running app to show its window.
 
-![The app: a toolbar above mcmaster.com](docs/screenshots/app-window.png)
+![The app: a toolbar above mcmaster.com, after inserting a screw](docs/screenshots/app-window.png)
+
+1. The **McMaster-Carr** button on SolidCraft's Insert tab opens the window:
+
+   ![McMaster-Carr on the Insert tab, with its Run dialog](docs/screenshots/insert-button.png)
+
+2. On a part's page, choose **3-D STEP** in the CAD list and click Download:
+
+   ![McMaster's CAD file type list](docs/screenshots/choose-step.png)
+
+3. The part appears in the open design, named with its part number and description:
+
+   ![The screw in the SolidCraft browser, next to a bracket](docs/screenshots/part-inserted.png)
 
 *The toolbar after saving a part, with the Recent parts list and the saved status:*
 
