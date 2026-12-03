@@ -7,6 +7,10 @@ in. Every saved part is also kept in a folder, so you can insert it again later.
 It has two pieces: an app (a browser window for mcmaster.com that waits in the tray) and a small SolidCraft plugin
 (the button). SolidCraft plugins can't start programs, so the button asks the running app to show its window.
 
+> **The plugin alone does nothing: it also needs the free McMaster for SolidCraft app.** If you found this on the
+> SolidCraft Workshop, install the app first (see [Download](#download) below: Windows installer, Linux AppImage or
+> .deb), start it once, then add the button.
+
 ![The app: a toolbar above mcmaster.com, after inserting a screw](docs/screenshots/app-window.png)
 
 1. The **McMaster-Carr** button on SolidCraft's Insert tab opens the window:

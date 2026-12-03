@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "mcmaster",
+  "name": "McMaster-Carr",
+  "kind": "plugin",
+  "version": "0.2.0",
+  "licence": "MIT",
+  "min_app_version": "0.53.0",
+  "summary": "McMaster-Carr button for SolidCraft. Needs the free McMaster for SolidCraft app (Windows, Linux).",
+  "description": "README.md",
+  "category": "parts",
+  "tags": ["mcmaster", "mcmaster-carr", "step", "purchased-parts"],
+  "permissions": ["files:read", "files:write", "clock"],
+  "files": [
+    { "asset": "mcmaster.zip", "role": "package" },
+    { "path": "docs/screenshots/part-inserted.png", "role": "image" },
+    { "path": "docs/screenshots/insert-button.png", "role": "image" },
+    { "path": "docs/screenshots/choose-step.png", "role": "image" },
+    { "path": "docs/screenshots/app-window.png", "role": "image" }
+  ]
+}
