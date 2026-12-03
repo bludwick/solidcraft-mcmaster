@@ -86,8 +86,14 @@ async function insert(record: PartRecord): Promise<void> {
       partNumber: record.partNumber,
       description: record.description,
     });
-    if (done.warning) say(`Inserted ${done.componentName}; ${done.warning}`, 'warn');
-    else say(`Inserted ${done.componentName}`, 'ok');
+    const notes = [done.warning];
+    if (done.occurrence !== undefined) {
+      await link.startMove(done.occurrence).catch((e: unknown) => notes.push(`Move/Copy didn't open: ${(e as Error).message}`));
+    }
+    const note = notes.filter(Boolean).join('; ');
+    say(note ? `Inserted ${done.componentName}; ${note}` : `Inserted ${done.componentName}`, note ? 'warn' : 'ok');
+    // As Fusion's McMaster dialog does: the part is in, so back to SolidCraft, where Move/Copy waits on it.
+    win.hide();
   } catch (e) {
     if (e instanceof NotRunning) say(`Saved ${record.file} to the folder; SolidCraft isn't connected. ${NOT_RUNNING_HINT}`, 'warn');
     else if (e instanceof CliMissing) say(`Saved ${record.file} to the folder; solidcraft-cli not found (Locate CLI…).`, 'warn');
@@ -298,6 +304,7 @@ async function start(): Promise<void> {
   link = new SolidCraftLink({
     controlDir: controlDir(process.platform, process.env, os.homedir()),
     cli,
+    env: process.env,
     clientName: 'solidcraft-mcmaster',
     clientVersion: app.getVersion(),
   });

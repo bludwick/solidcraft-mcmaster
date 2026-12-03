@@ -29,17 +29,18 @@ function fakeServer(answer: (req: Request) => object | undefined) {
 
 const text = (t: string, isError = false) => ({ result: { content: [{ type: 'text', text: t }], ...(isError ? { isError } : {}) } });
 
-test('insertPart: insert_step, then metadata.set on the new component as a purchased part', async () => {
+test('insertPart: insert_step, metadata.set as a purchased part, then the new placement is freed to move', async () => {
   const { client, seen } = fakeServer((req) => {
     const cmd = req.params?.arguments?.id;
-    return text(cmd === 'file.insert_step' ? INSERTED : METADATA_SET);
+    if (cmd === 'file.insert_step') return text(INSERTED);
+    return text(cmd === 'occurrence.ground' ? '{"grounded":false,"occurrence":2}' : METADATA_SET);
   });
   const done = await insertPart(client, '/lib/91251A542_Socket Head Screw.STEP', {
     name: '91251A542 Socket Head Screw',
     partNumber: '91251A542',
     description: 'Socket Head Screw',
   });
-  assert.deepEqual(done, { component: 1, componentName: '91251A542 Socket Head Screw' });
+  assert.deepEqual(done, { component: 1, componentName: '91251A542 Socket Head Screw', occurrence: 2 });
   assert.deepEqual(
     seen.map((r) => [r.method, r.params?.name, r.params?.arguments]),
     [
@@ -49,6 +50,7 @@ test('insertPart: insert_step, then metadata.set on the new component as a purch
         'call_command',
         { id: 'component.metadata.set', params: { component: 1, bom_type: 'purchased', part_number: '91251A542', description: 'Socket Head Screw' } },
       ],
+      ['tools/call', 'call_command', { id: 'occurrence.ground', params: { occurrence: 2, grounded: false } }],
     ],
   );
 });
@@ -64,8 +66,9 @@ test('insertPart: a refused insert throws the server text; a refused metadata.se
 
   const half = fakeServer((req) => (req.params?.arguments?.id === 'file.insert_step' ? text(INSERTED) : text('no component `1`', true)));
   const done = await insertPart(half.client, '/x.step', { name: 'x', partNumber: null, description: null });
-  assert.equal(done.warning, 'part properties not set: no component `1`');
+  assert.equal(done.warning, 'part properties not set: no component `1`; could not unground it: no component `1`');
   assert.deepEqual(half.seen[1]?.params?.arguments?.params, { component: 1, bom_type: 'purchased' });
+  assert.equal(done.occurrence, 2);
 });
 
 test('client: answers ping, ignores notifications and noise, matches replies by id', async () => {
